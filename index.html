@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>RPL Assessor Workspace — Standalone Demo</title>
+<style>
+  :root{
+    --bg:#f6f7fb;--text:#0f172a;--muted:#64748b;--card:#fff;--bord:#e2e8f0;--accent:#0f172a;--ok:#19a974;--warn:#ffb703;--bad:#e63946
+  }
+  *{box-sizing:border-box} html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+  .container{max-width:1200px;margin:0 auto;padding:16px}
+  .header{position:sticky;top:0;z-index:10;background:#fffcc;backdrop-filter:blur(4px);border-bottom:1px solid var(--bord);background:rgba(255,255,255,.92)}
+  .header .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+  .pill{display:inline-flex;align-items:center;border:1px solid #f1c40f;background:#fff7e0;color:#7a5400;border-radius:999px;padding:2px 8px;font-size:12px}
+  .btn{border:1px solid var(--bord);background:#fff;padding:8px 12px;border-radius:10px;cursor:pointer}
+  .btn.primary{background:var(--accent);color:#fff}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  @media(min-width:1200px){.grid{grid-template-columns:2fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--bord);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:hidden}
+  .section{padding:12px 14px;border-top:1px solid var(--bord)}
+  .section:first-child{border-top:none}
+  .tabs{display:flex;gap:8px}
+  .tab{border:1px solid var(--bord);background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .hidden{display:none}
+  .video{width:100%;height:auto;background:#e5e7eb}
+  .between{display:flex;justify-content:space-between;align-items:center}
+  .row{padding:10px;border:1px solid var(--bord);border-radius:12px;background:#f8fafc;margin-bottom:8px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--bord);border-radius:999px;font-size:12px}
+  .ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+  .mid{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+  .no{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+  .input{width:100%;padding:8px 10px;border:1px solid var(--bord);border-radius:10px;background:#f1f5f9}
+  textarea{width:100%;min-height:120px;border:1px solid var(--bord);border-radius:10px;padding:10px}
+  select{border:1px solid var(--bord);border-radius:10px;padding:8px 10px;background:#fff}
+  .footer{padding:24px 0;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="bar container">
+    <div>
+      <div style="font-weight:600;font-size:18px">RPL Assessor Workspace (Standalone)</div>
+      <div style="color:var(--muted);font-size:13px">Candidate: <strong>Alex Nguyen</strong> • Qualification: <strong>TAE40122</strong> • Pathway: <span class="pill">Recognition of Prior Learning</span></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="alert('Saved draft (demo)')">Save</button>
+      <button id="publishTop" class="btn primary" disabled>Complete verification to publish</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="grid">
+
+    <!-- LEFT -->
+    <section>
+      <div class="card section">
+        <div style="font-weight:600;margin-bottom:6px">Candidate declarations</div>
+        <div style="color:var(--muted);font-size:13px">Authenticity • Currency • Ownership • Permission to contact referees</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:14px">
+          <label><input type="checkbox" class="decl"> I declare this portfolio is my own work and accurately represents my skills.</label>
+          <label><input type="checkbox" class="decl"> I consent to verification checks and contacting third‑party referees.</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section between">
+          <div class="tabs" role="tablist" aria-label="Evidence tabs">
+            <button id="tab-portfolio-btn" class="tab active" role="tab" aria-selected="true" aria-controls="tab-portfolio">Portfolio</button>
+            <button id="tab-video-btn" class="tab" role="tab" aria-selected="false" aria-controls="tab-video">Videos</button>
+            <button id="tab-docs-btn" class="tab" role="tab" aria-selected="false" aria-controls="tab-docs">Documents & Images</button>
+            <button id="tab-forms-btn" class="tab" role="tab" aria-selected="false" aria-controls="tab-forms">Third‑party reports</button>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" onclick="alert('Upload (demo only)')">Upload (mock)</button>
+            <button class="btn" onclick="exportPortfolioCSV()">Export list</button>
+          </div>
+        </div>
+
+        <div id="tab-portfolio" class="section" role="tabpanel" aria-labelledby="tab-portfolio-btn">
+          <div id="portfolioGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"></div>
+        </div>
+
+        <div id="tab-video" class="section hidden" role="tabpanel" aria-labelledby="tab-video-btn">
+          <div id="videoList" style="display:grid;gap:10px"></div>
+        </div>
+
+        <div id="tab-docs" class="section hidden" role="tabpanel" aria-labelledby="tab-docs-btn">
+          <div id="docList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
+        </div>
+
+        <div id="tab-forms" class="section hidden" role="tabpanel" aria-labelledby="tab-forms-btn">
+          <div id="formList" style="display:grid;gap:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <aside>
+      <div class="card">
+        <div class="section between">
+          <div style="font-weight:600">Claims & mapping</div>
+          <label style="font-size:13px;color:var(--muted)">Unit
+            <select id="unitFilter" style="margin-left:6px">
+            </select>
+          </label>
+        </div>
+        <div id="mappingRows" class="section" style="display:grid;gap:8px"></div>
+        <div class="section" style="font-size:12px;color:var(--muted)">Rule of evidence gates: <span class="chip ok">Authenticity</span> <span class="chip mid">Sufficiency</span> <span class="chip ok">Currency</span> <span class="chip ok">Validity</span></div>
+      </div>
+
+      <div class="card">
+        <div class="section" style="font-weight:600">AI analysis & gap identification</div>
+        <div class="section" style="font-size:14px">Summary: evidence appears authentic and current. <span style="color:var(--bad);font-weight:600">Gaps: KE — rules of evidence (sufficiency not explicit); PC 2.3 not observable in artefacts.</span></div>
+        <div class="section" style="font-size:12px;color:var(--muted)">Suggested actions: add a 2–3 minute competency conversation clip addressing sufficiency; upload procedure checklist signed by supervisor for PC 2.3.</div>
+        <div class="section"><button class="btn" onclick="insertDraft()">Insert draft feedback</button></div>
+      </div>
+
+      <div class="card">
+        <div class="section" style="font-weight:600">Assessor verification</div>
+        <div class="section" style="display:grid;gap:8px;font-size:14px">
+          <label><input type="checkbox" class="ver"> I checked authenticity (source, date, supervisor contact) for each artefact sampled.</label>
+          <label><input type="checkbox" class="ver"> I confirmed sufficiency across range/volume/frequency for each claim.</label>
+          <label><input type="checkbox" class="ver"> I conducted/recorded a competency conversation where required.</label>
+          <label><input type="checkbox" class="ver"> I understand AI is advisory; the decision is mine.</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section" style="font-weight:600">Finalise</div>
+        <div class="section">
+          <label for="feedback" style="font-size:14px;font-weight:600">Feedback to candidate</label>
+          <textarea id="feedback" placeholder="Write feedback…"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" onclick="rewriteAI()">Rewrite with AI (mock)</button>
+            <button class="btn" onclick="addChecklist()">Add resubmission checklist</button>
+          </div>
+          <div class="between" style="margin-top:10px">
+            <select>
+              <option>Competent</option>
+              <option>Not Yet Competent</option>
+              <option>Further evidence required</option>
+            </select>
+            <button id="publishBottom" class="btn primary" disabled>Complete verification to publish</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">RPL demo • AU English • No real candidate data</footer>
+
+<script>
+  // --- Mock data ---
+  const units=[{code:'TAEDES411'},{code:'TAEASS412'},{code:'TAEASS413'}];
+  const evidence=[
+    {id:'E-001',type:'doc',name:'Resume.pdf',unit:'ALL',date:'2024-05-03'},
+    {id:'E-002',type:'img',name:'Session Plan.png',unit:'TAEDES411',date:'2025-07-20'},
+    {id:'E-003',type:'vid',name:'Delivery clip (8m).mp4',unit:'TAEDES411',date:'2025-07-21',uri:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',tHits:[35,92]},
+    {id:'E-004',type:'form',name:'Third‑party report (Supervisor).pdf',unit:'TAEASS412',date:'2025-07-18'},
+    {id:'E-005',type:'doc',name:'Assessment tools.zip',unit:'TAEASS412',date:'2025-07-16'}
+  ];
+  const claims=[
+    {id:'C1',unit:'TAEDES411',ref:'PC1.1',desc:'Clarifies purpose, audience, context',e:['E-003','E-002'],status:'met',conf:0.84},
+    {id:'C2',unit:'TAEDES411',ref:'KE-ROE',desc:'Explains rules of evidence',e:['E-003'],status:'partial',conf:0.62},
+    {id:'C3',unit:'TAEASS412',ref:'PE2',desc:'Conducts assessment and records outcomes',e:['E-004','E-005'],status:'met',conf:0.79},
+    {id:'C4',unit:'TAEASS412',ref:'PC2.3',desc:'Confirms sufficiency with candidate',e:['E-003'],status:'not_yet',conf:0.41}
+  ];
+
+  function icon(t){return t==='vid'?'🎬':t==='img'?'🖼️':t==='form'?'📝':'📄'}
+
+  // Portfolio
+  function renderPortfolio(){
+    const grid=document.getElementById('portfolioGrid'); grid.innerHTML='';
+    evidence.forEach(it=>{
+      const el=document.createElement('div'); el.className='row';
+      el.innerHTML=`<div class="between"><div style="display:flex;gap:8px;align-items:flex-start"><div style="font-size:20px">${icon(it.type)}</div><div><div style="font-weight:600">${it.name}</div><div style="color:var(--muted);font-size:12px">${it.unit} • ${it.date}</div></div></div><button class="btn" style="padding:4px 8px">Preview</button></div>`;
+      grid.appendChild(el);
+    });
+  }
+
+  // Videos
+  function renderVideos(){
+    const list=document.getElementById('videoList'); list.innerHTML='';
+    evidence.filter(x=>x.type==='vid').forEach(v=>{
+      const b=document.createElement('div'); b.className='card';
+      b.innerHTML=`<div class="section"><video controls class="video"><source src="${v.uri}" type="video/mp4"></video></div>
+      <div class="section between" style="font-size:13px"><div>${v.name}</div><div id="hits-${v.id}"></div></div>`;
+      list.appendChild(b);
+      const hits=document.getElementById(`hits-${v.id}`);
+      (v.tHits||[]).forEach(t=>{const btn=document.createElement('button'); btn.className='btn'; btn.style.fontSize='12px'; btn.textContent=`${Math.round(t)}s`; btn.onclick=()=>{b.querySelector('video').currentTime=t; b.querySelector('video').play();}; hits.appendChild(btn);});
+    });
+  }
+
+  // Docs
+  function renderDocs(){
+    const list=document.getElementById('docList'); list.innerHTML='';
+    evidence.filter(x=>x.type==='doc'||x.type==='img').forEach(d=>{
+      const row=document.createElement('div'); row.className='row';
+      row.innerHTML=`<div class="between"><div style="display:flex;gap:8px;align-items:center"><div style="font-size:20px">${icon(d.type)}</div><div><div style="font-weight:600">${d.name}</div><div style="color:var(--muted);font-size:12px">${d.unit} • ${d.date}</div></div></div><button class="btn" style="padding:4px 8px">Preview</button></div>`;
+      list.appendChild(row);
+    });
+  }
+
+  // Forms
+  function renderForms(){
+    const list=document.getElementById('formList'); list.innerHTML='';
+    evidence.filter(x=>x.type==='form').forEach(f=>{
+      const row=document.createElement('div'); row.className='row';
+      row.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:8px;align-items:center"><div style="font-size:20px">📝</div><div><div style="font-weight:600">${f.name}</div><div style="color:var(--muted);font-size:12px">${f.unit} • ${f.date}</div></div></div><button class="btn" style="padding:4px 8px">Preview</button></div><div style="margin-top:6px;color:var(--muted);font-size:12px">Referee: <em>Jordan Smith</em> • Role: Supervisor • Phone: 04xx xxx xxx</div>`;
+      list.appendChild(row);
+    });
+  }
+
+  // Mapping
+  function renderMapping(){
+    const sel=document.getElementById('unitFilter'); if(!sel.options.length){units.forEach(u=>{const o=document.createElement('option'); o.value=u.code;o.textContent=u.code; sel.appendChild(o);});}
+    const u=sel.value||units[0].code; if(!sel.value) sel.value=u;
+    const cont=document.getElementById('mappingRows'); cont.innerHTML='';
+    claims.filter(c=>c.unit===u).forEach(c=>{
+      const div=document.createElement('div'); div.className='row';
+      const cls=c.status==='met'?'ok':c.status==='partial'?'mid':'no';
+      div.innerHTML=`<div class="between"><div class="text-sm" style="font-weight:600">${c.unit} • ${c.ref} — ${c.desc}</div><span class="chip ${cls}">${c.status.toUpperCase()} • ${Math.round(c.conf*100)}%</span></div><div style="margin-top:6px;font-size:12px">Evidence: ${c.e.map(id=>`<button class="btn" style="padding:2px 6px;font-size:12px" data-evid="${id}">${id}</button>`).join(' ')}</div>`;
+      cont.appendChild(div);
+      div.querySelectorAll('[data-evid]').forEach(b=>b.onclick=()=>alert('Would open evidence '+b.getAttribute('data-evid')+' (demo)'));
+    });
+  }
+
+  // Tabs
+  const tabs=['portfolio','video','docs','forms'];
+  tabs.forEach(t=>document.getElementById('tab-'+t+'-btn').onclick=()=>selectTab(t));
+  function selectTab(id){
+    tabs.forEach(t=>{
+      document.getElementById('tab-'+t+'-btn').classList.toggle('active',t===id);
+      document.getElementById('tab-'+t).classList.toggle('hidden',t!==id);
+    });
+  }
+
+  // Feedback helpers
+  const defaultFeedback='Thanks for your RPL submission. Your portfolio provides current and authentic evidence for several units. Based on the artefacts and competency conversation, sufficiency for KE — rules of evidence is not explicit. Please upload a brief addendum (2–3 minutes) explaining how range, volume and frequency were met, and include a signed procedure checklist for PC 2.3.';
+  function insertDraft(){ const f=document.getElementById('feedback'); if(!f.value) f.value=defaultFeedback; }
+  function rewriteAI(){ document.getElementById('feedback').value=defaultFeedback; }
+  function addChecklist(){ const f=document.getElementById('feedback'); f.value += (f.value.endsWith('\n')?'':'\n')+"\nResubmission checklist:\n• Addendum on sufficiency (range/volume/frequency).\n• Supervisor-signed procedure checklist (PC 2.3).\n• Link each artefact to the claim it supports." }
+
+  // Verification gate
+  function updatePublish(){
+    const allDecl=[...document.querySelectorAll('.decl')].every(cb=>cb.checked);
+    const allVer=[...document.querySelectorAll('.ver')].every(cb=>cb.checked);
+    const ok=allDecl&&allVer;
+    document.getElementById('publishTop').disabled=!ok;
+    document.getElementById('publishBottom').disabled=!ok;
+    document.getElementById('publishTop').textContent=ok?'Publish result':'Complete verification to publish';
+    document.getElementById('publishBottom').textContent=document.getElementById('publishTop').textContent;
+  }
+  document.querySelectorAll('.decl').forEach(cb=>cb.addEventListener('change',updatePublish));
+  document.querySelectorAll('.ver').forEach(cb=>cb.addEventListener('change',updatePublish));
+
+  // CSV export
+  function exportPortfolioCSV(){
+    const rows=[["id","type","name","unit","date"],...evidence.map(e=>[e.id,e.type,e.name,e.unit,e.date])];
+    const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='portfolio.csv'; a.click(); URL.revokeObjectURL(a.href);
+  }
+
+  // Init
+  renderPortfolio(); renderVideos(); renderDocs(); renderForms(); renderMapping(); updatePublish();
+</script>
+</body>
+</html>
